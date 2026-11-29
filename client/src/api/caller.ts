@@ -1,41 +1,38 @@
-const BASE_URL = import.meta.env.VITE_API_URL
+const API_URL = import.meta.env.VITE_API_URL
 
-async function caller<T>(
+// API CALLER
+const caller = async <T>(
   endpoint: string,
   options: RequestInit = {}
-): Promise<T> {
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+): Promise<T> => {
+  if (!API_URL) {
+    throw new Error('VITE_API_URL is not configured')
+  }
+
+  const token = localStorage.getItem('token')
+
+  const headers = new Headers(options.headers)
+
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-    credentials: 'include',
+    headers,
   })
 
-  const contentType = response.headers.get('content-type')
+  const data = await response.json()
 
   if (!response.ok) {
-    const errorMessage = contentType?.includes('application/json')
-      ? JSON.stringify(await response.json())
-      : await response.text()
-
-    throw new Error(`Request failed (${response.status}): ${errorMessage}`)
+    throw new Error(data.error || 'Request failed')
   }
 
-  if (response.status === 204) {
-    return null as T
-  }
-
-  if (!contentType?.includes('application/json')) {
-    const responseText = await response.text()
-
-    throw new Error(
-      `Expected JSON but received ${contentType || 'unknown content type'}: ${responseText.slice(0, 200)}`
-    )
-  }
-
-  return response.json() as Promise<T>
+  return data as T
 }
 
 export default caller
