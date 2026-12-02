@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import {
-  signIn,
+  login,
   getMe,
   logout,
   authenticateToken,
@@ -9,7 +9,7 @@ import {
 
 const router = Router();
 
-router.post("/signin", signIn);
+router.post("/login", login);
 
 router.get("/me", authenticateToken, getMe);
 
