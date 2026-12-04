@@ -8,7 +8,11 @@ import {
   createOrder,
 } from "../controllers/orders.controller";
 
+import { authenticateToken } from "../middleware/authenticateToken";
+
 const router = express.Router();
+
+router.use(authenticateToken);
 
 router.get("/", getOrders);
 
