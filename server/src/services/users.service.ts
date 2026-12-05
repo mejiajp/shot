@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Role } from "@prisma/client";
 import { CreateUserInput } from "../types/user.types";
 
 const prisma = new PrismaClient();
@@ -17,4 +17,53 @@ export const createUser = async (user: CreateUserInput) => {
       role,
     },
   });
+};
+
+export const updateUser = async (id: string, username: string, role: Role) => {
+  return await prisma.$transaction(
+    async (tx) => {
+      const existingUser = await tx.user.findUnique({
+        where: { id },
+      });
+
+      if (!existingUser) {
+        throw new Error("USER_NOT_FOUND");
+      }
+
+      // Prevent removing the last active administrator.
+      if (
+        existingUser.isActive &&
+        existingUser.role === "ADMIN" &&
+        role !== "ADMIN"
+      ) {
+        const activeAdmins = await tx.user.count({
+          where: {
+            role: "ADMIN",
+            isActive: true,
+          },
+        });
+
+        if (activeAdmins <= 1) {
+          throw new Error("LAST_ACTIVE_ADMIN");
+        }
+      }
+
+      return await tx.user.update({
+        where: { id },
+        data: {
+          username,
+          role,
+        },
+        select: {
+          id: true,
+          username: true,
+          role: true,
+          isActive: true,
+        },
+      });
+    },
+    {
+      isolationLevel: "Serializable",
+    }
+  );
 };
