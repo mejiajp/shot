@@ -71,3 +71,38 @@ export const updateUser = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const deactivateUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const deactivatedUser = await userService.deactivateUser(id);
+
+    return res.status(200).json({
+      message: "User deactivated successfully.",
+      user: deactivatedUser,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "USER_NOT_FOUND") {
+        return res.status(404).json({ message: "User not found." });
+      }
+
+      if (error.message === "USER_ALREADY_DEACTIVATED") {
+        return res.status(400).json({
+          message: "This account is already deactivated.",
+        });
+      }
+
+      if (error.message === "LAST_ACTIVE_ADMIN") {
+        return res.status(400).json({
+          message: "At least one active administrator must remain.",
+        });
+      }
+    }
+
+    return res.status(500).json({
+      message: "Failed to deactivate user.",
+    });
+  }
+};
