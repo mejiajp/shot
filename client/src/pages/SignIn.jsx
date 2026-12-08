@@ -7,6 +7,7 @@ import SubmitIcon from '../assets/svg/arrow-right-02-stroke-rounded.jsx'
 import Eye from '../assets/svg/user-stroke-rounded.jsx'
 import EyeOff from '../assets/svg/view-off-slash-stroke-rounded.jsx'
 import titleFormat from '../lib/titleFormat.jsx'
+import { login } from '../api/auth.ts'
 
 function SignIn({ setIsLoggedIn }) {
   const navigate = useNavigate()
@@ -37,24 +38,16 @@ function SignIn({ setIsLoggedIn }) {
     event.preventDefault()
 
     try {
-      const response = await axios.post('http://localhost:3000/auth/login', {
-        username,
-        password,
-      })
+      const response = await login({ username, password })
 
-      if (response.status === 200) {
-        const { token } = response.data
+      const { token, user } = response
 
-        localStorage.setItem('token', token)
+      localStorage.setItem('token', token)
+      localStorage.setItem('username', user.username)
+      localStorage.setItem('role', user.role)
 
-        const user = decodeJWT(token)
-
-        localStorage.setItem('username', user.username)
-        localStorage.setItem('role', user.role)
-
-        setIsLoggedIn(true)
-        navigate('/')
-      }
+      setIsLoggedIn(true)
+      navigate('/')
     } catch (error) {
       if (error.response) {
         alert(
