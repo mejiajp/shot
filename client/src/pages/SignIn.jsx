@@ -44,15 +44,14 @@ function SignIn({ setIsLoggedIn }) {
 
       if (response.status === 200) {
         const { token } = response.data
-        localStorage.setItem('', token) // Save the token to localStorage
 
-        // Decode the token manually
+        localStorage.setItem('token', token)
+
         const user = decodeJWT(token)
-        console.log(`Welcome, ${user.username} ${user.role}!`) // Log the welcome message
+
         localStorage.setItem('username', user.username)
         localStorage.setItem('role', user.role)
-        console.log(localStorage.getItem('username'))
-        console.log(localStorage.getItem('role'))
+
         setIsLoggedIn(true)
         navigate('/')
       }
