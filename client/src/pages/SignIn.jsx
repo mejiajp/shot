@@ -8,8 +8,11 @@ import Eye from '../assets/svg/user-stroke-rounded.jsx'
 import EyeOff from '../assets/svg/view-off-slash-stroke-rounded.jsx'
 import titleFormat from '../lib/titleFormat.jsx'
 import { login } from '../api/auth.ts'
+import { useAuth } from '../context/AuthContext.jsx'
 
-function SignIn({ setIsLoggedIn }) {
+function SignIn() {
+  const { setUser } = useAuth()
+
   const navigate = useNavigate()
 
   // Form states for username and password
@@ -38,6 +41,7 @@ function SignIn({ setIsLoggedIn }) {
     event.preventDefault()
 
     try {
+      console.log('submit')
       const response = await login({ username, password })
 
       const { token, user } = response
@@ -46,16 +50,16 @@ function SignIn({ setIsLoggedIn }) {
       localStorage.setItem('username', user.username)
       localStorage.setItem('role', user.role)
 
-      setIsLoggedIn(true)
+      setUser(user)
+      console.log(
+        `User ${user.username} logged in with role ${user.role}. Token: ${token}`
+      )
       navigate('/')
     } catch (error) {
-      if (error.response) {
-        alert(
-          error.response.data.error ||
-            'An error occurred during sign-in. Please try again.'
-        )
-      } else {
-        alert('Network error. Please check your connection and try again.')
+      console.error('Login error:', error)
+
+      if (error instanceof Error) {
+        console.error('Error message:', error.message)
       }
     }
   }
