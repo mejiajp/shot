@@ -11,31 +11,23 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 function SignIn() {
   const { setUser } = useAuth()
-
   const navigate = useNavigate()
 
-  // Form states for username and password
-  const [usernameHasContent, setUsernameHasContent] = useState(false)
-  const [passwordHasContent, setPasswordHasContent] = useState(false)
-  const [passwordVisible, setPasswordVisible] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [focusedInput, setFocusedInput] = useState('')
+  const [passwordVisible, setPasswordVisible] = useState(false)
 
-  const handleFocus = (setState) => setState(true)
-  const handleBlur = (e, setState) => setState(e.target.value.length > 0)
-  const handleInput = (e, setState) => {
-    setState(e.target.value.length > 0 || document.activeElement === e.target)
-  }
+  const usernameHasContent = username.length > 0 || focusedInput === 'username'
+  const passwordHasContent = password.length > 0 || focusedInput === 'password'
 
-  // Check if both username and password are filled in
-  const isButtonEnabled = usernameHasContent && passwordHasContent
+  const isButtonEnabled = username.length > 0 && password.length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
 
     try {
       const response = await login({ username, password })
-
       const { token, user } = response
 
       localStorage.setItem('token', token)
@@ -56,11 +48,13 @@ function SignIn() {
   return (
     <>
       <title>{titleFormat('Sign In')}</title>
+
       <div className="flex h-screen bg-primary">
-        <div className="w-[40%] hidden lg:block ">
+        <div className="w-[40%] hidden lg:block">
           <img src={Bg} alt="" className="w-full h-full object-cover" />
         </div>
-        <div className="flex flex-1 bg-primary-2 min-w-[320px] items-center justify-center relative ">
+
+        <div className="flex flex-1 bg-primary-2 min-w-[320px] items-center justify-center relative">
           <div className="absolute top-0 left-0 w-[200px] h-[100px] overflow-hidden">
             <img
               src={logo}
@@ -71,7 +65,9 @@ function SignIn() {
 
           <div className="w-[400px] max-w-md bg-signUp-2 p-8 rounded-xl shadow-md">
             <h2 className="text-2xl font-bold mb-6 text-center">Sign In</h2>
+
             <form onSubmit={handleSubmit}>
+              {/* Username */}
               <div className="relative mb-4">
                 <input
                   type="text"
@@ -80,10 +76,10 @@ function SignIn() {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  onFocus={() => handleFocus(setUsernameHasContent)}
-                  onBlur={(e) => handleBlur(e, setUsernameHasContent)}
-                  onInput={(e) => handleInput(e, setUsernameHasContent)}
+                  onFocus={() => setFocusedInput('username')}
+                  onBlur={() => setFocusedInput('')}
                 />
+
                 <label
                   htmlFor="username"
                   className={`absolute top-3.5 left-3 text-2xs font-bold text-gray-500 transition-transform duration-300 transform ${
@@ -93,31 +89,47 @@ function SignIn() {
                   USERNAME
                 </label>
               </div>
-              <div className="relative mb-4">
+
+              {/* Password */}
+
+              <div
+                className="relative mb-4"
+                onFocus={() => setFocusedInput('password')}
+                onBlur={() => setFocusedInput('')}
+              >
                 <input
                   type={passwordVisible ? 'text' : 'password'}
                   id="password"
-                  className="w-full px-2 pt-4 pb-1 text-base bg-signUp-1 rounded-sm hover:bg-signUp-3 focus:bg-signUp-2 transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary peer"
+                  className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none ${
+                    focusedInput === 'password'
+                      ? 'bg-signUp-2'
+                      : 'bg-signUp-1 hover:bg-signUp-3'
+                  }`}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => handleFocus(setPasswordHasContent)}
-                  onBlur={(e) => handleBlur(e, setPasswordHasContent)}
-                  onInput={(e) => handleInput(e, setPasswordHasContent)}
                 />
+
                 <label
                   htmlFor="password"
                   className={`absolute top-3.5 left-3 text-2xs font-bold text-gray-500 transition-transform duration-300 transform ${
-                    passwordHasContent ? '-translate-x-1 -translate-y-3' : ''
+                    passwordHasContent || focusedInput === 'password'
+                      ? '-translate-x-1 -translate-y-3'
+                      : ''
                   }`}
                 >
                   PASSWORD
                 </label>
+
                 {passwordHasContent && (
                   <button
                     type="button"
-                    onClick={() => setPasswordVisible(!passwordVisible)}
-                    className="absolute inset-y-0 right-3 flex items-center z-10 cusor-pointer"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setPasswordVisible((prev) => !prev)}
+                    aria-label={
+                      passwordVisible ? 'Hide password' : 'Show password'
+                    }
+                    className="absolute inset-y-0 right-3 flex items-center z-10 cursor-pointer"
                   >
                     {passwordVisible ? (
                       <Eye className="text-gray-500" />
@@ -127,13 +139,14 @@ function SignIn() {
                   </button>
                 )}
               </div>
+
               <button
                 type="submit"
                 disabled={!isButtonEnabled}
                 className={`float-end p-3 rounded-2xl transition-colors duration-200 ${
                   isButtonEnabled
-                    ? 'bg-primary-2 text-signUp-2 bg-primary '
-                    : 'bg-signUp-0 text-gray-500 '
+                    ? 'bg-primary-2 text-signUp-2 bg-primary'
+                    : 'bg-signUp-0 text-gray-500'
                 }`}
               >
                 <SubmitIcon
@@ -144,6 +157,7 @@ function SignIn() {
               </button>
             </form>
           </div>
+
           <span className="absolute bottom-0 text-customWhite flex w-[40%] justify-between pb-2 text-secondary-2 text-xs font-semibold">
             <p>© SHOT Café! : A Point of Sale System 2023</p>
             <p>v2.0</p>
