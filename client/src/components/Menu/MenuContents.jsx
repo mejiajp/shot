@@ -18,6 +18,7 @@ function MenuContents({ products, addOrder }) {
     setQuery(e.target.value)
   }
 
+  console.log('products from contesnts,', products)
   const handleSearch = () => {
     console.log('Search query:', query)
   }
