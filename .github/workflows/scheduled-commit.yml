@@ -2,7 +2,7 @@ name: Scheduled Commits
 
 on:
   schedule:
-    - cron: "0 19 * * *"
+    - cron: "0 15 * * *"
 
   workflow_dispatch:
 
