@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import Bg from '../assets/menu/beans.jpg'
 import logo from '../assets/logo/logo.png'
 import SubmitIcon from '../assets/svg/arrow-right-02-stroke-rounded.jsx'
@@ -31,17 +30,10 @@ function SignIn() {
   // Check if both username and password are filled in
   const isButtonEnabled = usernameHasContent && passwordHasContent
 
-  const decodeJWT = (token) => {
-    const payload = token.split('.')[1] // Get the payload part
-    const decodedPayload = JSON.parse(atob(payload)) // Decode from Base64
-    return decodedPayload
-  }
-
   const handleSubmit = async (event) => {
     event.preventDefault()
 
     try {
-      console.log('submit')
       const response = await login({ username, password })
 
       const { token, user } = response
@@ -51,9 +43,6 @@ function SignIn() {
       localStorage.setItem('role', user.role)
 
       setUser(user)
-      console.log(
-        `User ${user.username} logged in with role ${user.role}. Token: ${token}`
-      )
       navigate('/')
     } catch (error) {
       console.error('Login error:', error)
