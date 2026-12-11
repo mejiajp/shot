@@ -1,0 +1,69 @@
+name: Scheduled Commits
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "mejiajp"
+          git config user.email "mejiapaulo13@gmail.com"
+
+      - name: Publish scheduled changes
+        run: |
+          DATE=$(date -u +%F)
+
+          case "$DATE" in
+            2026-12-11)
+              BRANCH="scheduled-day-1"
+              ;;
+            2026-12-12)
+              BRANCH="scheduled-day-2"
+              ;;
+            2026-12-13)
+              BRANCH="scheduled-day-3"
+              ;;
+            2026-12-14)
+              BRANCH="scheduled-day-4"
+              ;;
+            *)
+              echo "No changes scheduled today."
+              exit 0
+              ;;
+          esac
+
+          git fetch origin main "$BRANCH"
+
+          # Start from the latest main
+          git checkout -B main origin/main
+
+          # Generate a patch containing only the differences
+          git diff --binary origin/main "origin/$BRANCH" > /tmp/day-changes.patch
+
+          if [ ! -s /tmp/day-changes.patch ]; then
+            echo "No new changes to publish."
+            exit 0
+          fi
+
+          # Apply and stage the changes
+          git apply --index /tmp/day-changes.patch
+
+          # Create scheduled commit
+          git commit -m "Scheduled update: $DATE"
+
+          # Publish to main
+          git push origin HEAD:main
