@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { login, getMe, logout } from '../api/auth'
 
-const AuthContext = createContext()
+const AuthContext = createContext(null)
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  // CHECK AUTHENTICATION
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem('token')
@@ -16,23 +18,11 @@ export const AuthProvider = ({ children }) => {
       }
 
       try {
-        // Verify token through your backend
-        const response = await fetch('http://localhost:3000/auth/me', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        if (!response.ok) {
-          localStorage.removeItem('token')
-          setUser(null)
-          return
-        }
-
-        const data = await response.json()
+        const data = await getMe()
         setUser(data)
       } catch (error) {
         console.error('Authentication check failed:', error)
+        localStorage.removeItem('token')
         setUser(null)
       } finally {
         setLoading(false)
@@ -42,8 +32,35 @@ export const AuthProvider = ({ children }) => {
     checkAuth()
   }, [])
 
+  // LOGIN
+  const login = async (credentials) => {
+    const response = await login(credentials)
+
+    const userData = await getMe()
+    setUser(userData)
+
+    return response
+  }
+
+  // LOGOUT
+  const logout = async () => {
+    try {
+      await logout()
+    } finally {
+      setUser(null)
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, setUser, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        loading,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )
