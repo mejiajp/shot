@@ -1,9 +1,14 @@
 import { useLocation, NavLink, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useState } from 'react'
+
 import Profile from './Profile.jsx'
 import Logo from './Logo.jsx'
 import IconLabels from './mNavElements.jsx'
-import NavElements from './NavElements.jsx' // Renamed from LabeledIcon
+import NavElements from './NavElements.jsx'
+import LogoutModal from './LogoutModal.jsx'
+
+import { logout } from '../api/auth'
+import { useAuth } from '../context/AuthContext.jsx'
 
 // Icons
 import HomeIcon from '../assets/home-11-stroke-rounded.jsx'
@@ -17,18 +22,33 @@ import LogoutIcon from '../assets/logout-03-stroke-rounded.jsx'
 export default function Sidebar() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { setUser } = useAuth()
+
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+
   const currentPath = location.pathname
 
   const handleLogout = async () => {
+    if (loggingOut) return
+
+    setLoggingOut(true)
+
     try {
-      // Optionally, you can make an API call to the logout endpoint
-      await axios.post('http://localhost:3000/auth/logout') // This won't have any effect in JWT but can be used for logging purposes
+      await logout()
     } catch (error) {
       console.error('Logout error:', error)
     } finally {
-      // Remove the token from local storage
-      localStorage.removeItem('token') // Or wherever you store your JWT
-      navigate('/signin') // Redirect to sign-in page
+      localStorage.removeItem('token')
+      localStorage.removeItem('username')
+      localStorage.removeItem('role')
+
+      setUser(null)
+
+      setLoggingOut(false)
+      setShowLogoutModal(false)
+
+      navigate('/signin')
     }
   }
 
@@ -44,19 +64,10 @@ export default function Sidebar() {
 
   return (
     <div className="h-screen bg-tertiary w-[80%] sm:w-[120px]">
-      {/* Full words for small screens */}
-      {/* <div className="flex flex-col h-full sm:hidden">
-        <Profile className="" />
-        {navItems.map((item) => (
-          <NavLink key={item.path} to={item.path}>
-            <IconLabels Image={item.Icon} Label={item.label} />
-          </NavLink>
-        ))}
-      </div> */}
-
       <div className="flex-col w-full h-full items-center justify-between hidden sm:flex">
         <div className="flex flex-col items-center w-full">
           <Logo />
+
           {navItems.slice(0, -1).map((item) => (
             <NavLink
               key={item.path}
@@ -73,15 +84,24 @@ export default function Sidebar() {
           ))}
         </div>
 
-        <div className="flex flex-col items-center ">
+        <div className="flex flex-col items-center">
           <NavElements
-            Image={navItems[navItems.length - 1].Icon}
-            Label={navItems[navItems.length - 1].label}
-            isActive={currentPath === navItems[navItems.length - 1].path}
-            onClick={handleLogout}
+            Image={LogoutIcon}
+            Label="Logout"
+            isActive={false}
+            onClick={() => setShowLogoutModal(true)}
           />
         </div>
       </div>
+
+      {/* Logout Confirmation */}
+      <LogoutModal
+        isVisible={showLogoutModal}
+        onClose={() => {
+          if (!loggingOut) setShowLogoutModal(false)
+        }}
+        onConfirm={handleLogout}
+      />
     </div>
   )
 }
