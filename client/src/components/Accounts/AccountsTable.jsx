@@ -5,7 +5,7 @@ function AccountsTable({ users, onUserCreated }) {
   const [showModal, setShowModal] = useState(false)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -18,7 +18,7 @@ function AccountsTable({ users, onUserCreated }) {
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition"
+          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-gray-800 transition"
         >
           + Add Account
         </button>

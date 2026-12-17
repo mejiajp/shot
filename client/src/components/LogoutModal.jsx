@@ -3,7 +3,11 @@ import Modal from '../components/Modal'
 export default function LogoutModal({ isVisible, onClose, onConfirm }) {
   return (
     <Modal isVisible={isVisible} onClose={onClose}>
-      <div className="p-1 space-y-4">
+      <div
+        className="p-1
+      
+      space-y-4"
+      >
         <div>
           <h2 className="text-lg font-bold">Confirm Logout</h2>
 

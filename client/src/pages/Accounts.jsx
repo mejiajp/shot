@@ -36,7 +36,7 @@ function Accounts() {
   }
 
   return (
-    <div className="p-6">
+    <div className="w-full h-full bg-white mx-10 my-5 rounded-lg ">
       <AccountsTable users={users} onUserCreated={handleUserCreated} />
     </div>
   )
