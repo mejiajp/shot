@@ -51,7 +51,7 @@ const ConfirmationModal = ({
 
   const config = actionConfig[actionType]
 
-  if (!config) return null
+  if (!isVisible || !config) return null
 
   return (
     <Modal isVisible={isVisible} onClose={onClose}>

@@ -1,11 +1,17 @@
-import React, { useState, useEffect } from 'react'
-import axios from 'axios'
+import React, { useState, useEffect, useCallback } from 'react'
 
 import ProductsCard from '../components/Products/ProductsCard'
 import ProductModal from '../components/Products/ProductModal'
 import ConfirmationModal from '../components/Products/ConfirmationModal'
 
 import Search from '../assets/search-01-stroke-rounded.jsx'
+
+import {
+  createProduct,
+  getProducts,
+  updateProduct,
+  deleteProduct,
+} from '../api/products'
 
 const EMPTY_PRODUCT = {
   image: '',
@@ -32,28 +38,23 @@ function Products() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Fetch products
-  const fetchProducts = async () => {
-    setLoading(true)
-    setError(null)
-
+  const fetchProducts = useCallback(async () => {
     try {
-      const response = await axios.get('http://localhost:3000/products')
+      setLoading(true)
+      setError(null)
 
-      setProducts(response.data)
+      const response = await getProducts()
+      setProducts(response)
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          error.message ||
-          'Failed to fetch products'
-      )
+      setError(error.message || 'Failed to fetch products')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchProducts()
-  }, [])
+  }, [fetchProducts])
 
   // Open Add Product modal
   const handleAddProduct = () => {
@@ -79,40 +80,11 @@ function Products() {
   // Request confirmation for Delete
   const handleDeleteProduct = (product) => {
     setPendingAction('delete')
-    setPendingProduct(product)
+    setPendingProduct({ ...product })
     setIsConfirmationVisible(true)
   }
 
-  // Add product API request
-  const addProduct = async (product) => {
-    const response = await axios.post(
-      'http://localhost:3000/products/create',
-      product
-    )
-
-    console.log('Product added:', response.data)
-  }
-
-  // Update product API request
-  const updateProduct = async (product) => {
-    const response = await axios.put(
-      `http://localhost:3000/products/update/${product.id}`,
-      product
-    )
-
-    console.log('Product updated:', response.data)
-  }
-
-  // Delete product API request
-  const deleteProduct = async (product) => {
-    const response = await axios.delete(
-      `http://localhost:3000/products/delete/${product.id}`
-    )
-
-    console.log('Product deleted:', response.data)
-  }
-
-  // Execute action only after confirmation
+  // Execute API request only after confirmation
   const handleConfirmAction = async () => {
     if (!pendingAction || !pendingProduct || isSubmitting) return
 
@@ -122,33 +94,32 @@ function Products() {
     try {
       switch (pendingAction) {
         case 'add':
-          await addProduct(pendingProduct)
+          await createProduct(pendingProduct)
           break
 
         case 'update':
-          await updateProduct(pendingProduct)
+          await updateProduct(pendingProduct.id, pendingProduct)
           break
 
         case 'delete':
-          await deleteProduct(pendingProduct)
+          await deleteProduct(pendingProduct.id)
           break
 
         default:
           return
       }
 
-      // Close the appropriate modal after success
+      // Close modals after successful API request
       setIsConfirmationVisible(false)
+      setIsModalOpen(false)
 
-      if (pendingAction !== 'delete') {
-        setIsModalOpen(false)
-        setInitialProduct({ ...EMPTY_PRODUCT })
-        setActionType('')
-      }
-
+      // Reset form and confirmation state
+      setInitialProduct({ ...EMPTY_PRODUCT })
+      setActionType('')
       setPendingAction(null)
       setPendingProduct(null)
 
+      // Refresh product list
       await fetchProducts()
     } catch (error) {
       console.error('Product action failed:', error)
@@ -163,6 +134,8 @@ function Products() {
 
   // Cancel confirmation without closing the product form
   const handleCancelConfirmation = () => {
+    if (isSubmitting) return
+
     setIsConfirmationVisible(false)
     setPendingAction(null)
     setPendingProduct(null)
@@ -170,11 +143,14 @@ function Products() {
 
   // Cancel product form
   const handleCancel = () => {
+    if (isSubmitting) return
+
     setInitialProduct({ ...EMPTY_PRODUCT })
     setActionType('')
     setIsModalOpen(false)
   }
 
+  // Filter products
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(query.toLowerCase())
   )
@@ -238,7 +214,7 @@ function Products() {
         onRequestConfirmation={requestConfirmation}
       />
 
-      {/* Shared Confirmation Modal */}
+      {/* Confirmation Modal */}
       <ConfirmationModal
         isVisible={isConfirmationVisible}
         onClose={handleCancelConfirmation}

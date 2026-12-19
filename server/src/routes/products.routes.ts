@@ -16,10 +16,10 @@ router.get("/top", getTopProducts);
 
 router.get("/", getProducts);
 
-router.post("/create", createProduct);
+router.post("/", createProduct);
 
-router.delete("/delete/:id", deleteProduct);
+router.delete("/:id", deleteProduct);
 
-router.put("/update/:id", updateProduct);
+router.put("/:id", updateProduct);
 
 export default router;
