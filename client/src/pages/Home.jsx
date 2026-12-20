@@ -20,7 +20,7 @@ function Home() {
   useEffect(() => {
     const fetchPopular = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/orders/top') // Ensure this URL matches your API endpoint
+        const response = await getTopProducts()
         setProducts(response.data)
         console.log(P)
       } catch (error) {
