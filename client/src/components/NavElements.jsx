@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 function NavElements({ Image, Label, isActive, onClick }) {
   return (
-    <a
+    <div
       className={`nav-labeled-icon group transform-colors duration-300 ${isActive ? 'text-customWhite bg-primary' : 'text-customGray hover:text-primary'}`}
       onClick={onClick}
     >
@@ -14,7 +14,7 @@ function NavElements({ Image, Label, isActive, onClick }) {
       >
         {Label}
       </p>
-    </a>
+    </div>
   )
 }
 
