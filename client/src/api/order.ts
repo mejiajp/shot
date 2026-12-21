@@ -32,7 +32,7 @@ export const getBreakdown = async (): Promise<BreakdownResponse> => {
 export const createOrder = async (
   order: CreateOrderInput
 ): Promise<CreateOrderResponse> => {
-  return caller('/orders', {
+  return caller('/orders/create', {
     method: 'POST',
     body: JSON.stringify(order),
   })

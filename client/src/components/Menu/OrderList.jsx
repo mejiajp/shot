@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
 import Profile from '../Profile'
 
 /*SVGs*/
 import CashIcon from '../../assets/bitcoin-money-02-stroke-rounded'
 import CardIcon from '../../assets/scratch-card-stroke-rounded'
 import EIcon from '../../assets/qr-code-stroke-rounded'
+import { createOrder } from '../../api/order'
 
 function TransactionList({ orders, removeOrder }) {
   const [method, setMethod] = useState(null)
@@ -58,10 +58,7 @@ function TransactionList({ orders, removeOrder }) {
     console.log('Order: ', orderSummary)
 
     try {
-      const response = await axios.post(
-        'http://localhost:3000/orders/create',
-        orderSummary
-      )
+      const response = await createOrder(orderSummary)
     } catch (error) {
       console.error(
         'Error placing order:',
