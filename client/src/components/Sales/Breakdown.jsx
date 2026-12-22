@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { getBreakdown } from '../../api/order'
 
 function Breakdown() {
   const [data, setData] = useState([])
@@ -8,10 +9,9 @@ function Breakdown() {
   useEffect(() => {
     const fetchBreakdown = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:3000/orders/breakdown`
-        ) // Ensure this URL matches your API endpoint
-        setData(response.data)
+        const response = await getBreakdown()
+        console.log(response)
+        setData(response)
       } catch (error) {
         setError(error.message || 'Failed to fetch orders')
       }

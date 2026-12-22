@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import HighlightCharts from './HighlightCharts'
-
+import { getTotal } from '../../../api/sales'
 const SalesCard = ({
   name,
   Icon,
@@ -17,10 +17,8 @@ const SalesCard = ({
   useEffect(() => {
     const fetchSales = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:3000/sales/total?method=${method}`
-        ) // Ensure this URL matches your API endpoint
-        setContents(response.data)
+        const response = await getTotal(method)
+        setContents(response)
       } catch (error) {
         setError(error.message || 'Failed to fetch sales')
       }
@@ -51,6 +49,7 @@ const SalesCard = ({
   const labels = Object.keys(reducedData)
   const dataset = Object.values(reducedData)
 
+  console.log(dataset, labels)
   return (
     <div className="p-2 px-3 bg-white  rounded-lg">
       <div className="">

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react'
 import Search from '../../assets/search-01-stroke-rounded.jsx'
 import Filter from '../../assets/svg/filter-stroke-rounded.jsx'
 import Arrow from '../../assets/svg/arrow-down-01-stroke-rounded'
+import { getAllOrders } from '../../api/order'
 
 // Table headers
 const tableHeaders = [
@@ -28,9 +29,7 @@ const TransactionList = () => {
   useEffect(() => {
     const fetchTransactions = async () => {
       try {
-        const response = await fetch('http://localhost:3000/orders') // Replace with your API route
-        const data = await response.json()
-
+        const data = await getAllOrders()
         // Sort data by createdAt in descending order
         data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import SalesCard from '../components/Sales/SalesCard'
+import SalesCard from '../components/Sales/Cards/SalesCard.jsx'
 import ProfitBarChart from '../components/Sales/ProfitBarChart'
 import Breakdown from '../components/Sales/Breakdown'
 import Total from '../assets/svg/money-bag-01-stroke-rounded'

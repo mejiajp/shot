@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 import { Bar } from 'react-chartjs-2'
+import { getBar } from '../../api/sales'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -27,8 +28,8 @@ const ProfitBarChart = () => {
   useEffect(() => {
     const fetchSales = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/sales/bar`) // Ensure this URL matches your API endpoint
-        setSales(response.data)
+        const response = await getBar()
+        setSales(response)
       } catch (error) {
         setError(error.message || 'Failed to fetch sales')
       }
