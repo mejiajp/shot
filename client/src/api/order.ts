@@ -15,12 +15,12 @@ export const getAllOrders = async (): Promise<OrderSummaryResponse[]> => {
 
 // GET TOP PRODUCTS
 export const getTopProducts = async (): Promise<TopProductResponse[]> => {
-  return caller('/orders/top-products')
+  return caller('/orders/top')
 }
 
 // GET TOP PRODUCTS (LAST 7 DAYS)
 export const getTopProductsWeek = async (): Promise<TopProductResponse[]> => {
-  return caller('/orders/top-products-week')
+  return caller('/orders/topweek')
 }
 
 // GET BREAKDOWN
