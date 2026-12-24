@@ -17,14 +17,22 @@ function SignIn() {
   const [password, setPassword] = useState('')
   const [focusedInput, setFocusedInput] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [error, setError] = useState('')
 
   const usernameHasContent = username.length > 0 || focusedInput === 'username'
+
   const passwordHasContent = password.length > 0 || focusedInput === 'password'
 
   const isButtonEnabled = username.length > 0 && password.length > 0
 
+  const handleInputChange = (setter) => (event) => {
+    setter(event.target.value)
+    setError('')
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
+    setError('')
 
     try {
       const response = await login({ username, password })
@@ -39,9 +47,11 @@ function SignIn() {
     } catch (error) {
       console.error('Login error:', error)
 
-      if (error instanceof Error) {
-        console.error('Error message:', error.message)
-      }
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please try again.'
+      )
     }
   }
 
@@ -75,7 +85,7 @@ function SignIn() {
                   className="w-full px-2 pt-4 pb-1 text-base bg-signUp-1 rounded-sm hover:bg-signUp-3 focus:bg-signUp-2 transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary peer"
                   required
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={handleInputChange(setUsername)}
                   onFocus={() => setFocusedInput('username')}
                   onBlur={() => setFocusedInput('')}
                 />
@@ -91,7 +101,6 @@ function SignIn() {
               </div>
 
               {/* Password */}
-
               <div
                 className="relative mb-4"
                 onFocus={() => setFocusedInput('password')}
@@ -107,15 +116,13 @@ function SignIn() {
                   }`}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={handleInputChange(setPassword)}
                 />
 
                 <label
                   htmlFor="password"
                   className={`absolute top-3.5 left-3 text-2xs font-bold text-gray-500 transition-transform duration-300 transform ${
-                    passwordHasContent || focusedInput === 'password'
-                      ? '-translate-x-1 -translate-y-3'
-                      : ''
+                    passwordHasContent ? '-translate-x-1 -translate-y-3' : ''
                   }`}
                 >
                   PASSWORD
@@ -138,8 +145,24 @@ function SignIn() {
                     )}
                   </button>
                 )}
+
+                {/* Error Tooltip */}
+                {error && (
+                  <div
+                    role="alert"
+                    className="absolute left-0 top-full mt-2 z-20 w-full shadow-2xl scale-110"
+                  >
+                    <div className="relative bg-white text-gray-500  text-xs px-3 py-2 rounded-md shadow-md">
+                      {/* Tooltip Arrow */}
+                      <span className="absolute -top-1 left-5 w-2 h-2  rotate-45" />
+
+                      {error}
+                    </div>
+                  </div>
+                )}
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={!isButtonEnabled}
