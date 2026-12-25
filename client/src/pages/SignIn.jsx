@@ -18,6 +18,7 @@ function SignIn() {
   const [focusedInput, setFocusedInput] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [error, setError] = useState('')
+  const [showError, setShowError] = useState(false)
 
   const usernameHasContent = username.length > 0 || focusedInput === 'username'
 
@@ -27,12 +28,19 @@ function SignIn() {
 
   const handleInputChange = (setter) => (event) => {
     setter(event.target.value)
-    setError('')
+  }
+
+  const dismissError = () => {
+    if (showError) {
+      setShowError(false)
+    }
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+
     setError('')
+    setShowError(false)
 
     try {
       const response = await login({ username, password })
@@ -52,6 +60,8 @@ function SignIn() {
           ? error.message
           : 'Something went wrong. Please try again.'
       )
+
+      setShowError(true)
     }
   }
 
@@ -82,12 +92,17 @@ function SignIn() {
                 <input
                   type="text"
                   id="username"
-                  className="w-full px-2 pt-4 pb-1 text-base bg-signUp-1 rounded-sm hover:bg-signUp-3 focus:bg-signUp-2 transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary peer"
+                  className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary ${
+                    showError
+                      ? 'bg-red-100 hover:bg-red-200'
+                      : 'bg-signUp-1 hover:bg-signUp-3 focus:bg-signUp-2'
+                  }`}
                   required
                   value={username}
                   onChange={handleInputChange(setUsername)}
                   onFocus={() => setFocusedInput('username')}
                   onBlur={() => setFocusedInput('')}
+                  onMouseEnter={dismissError}
                 />
 
                 <label
@@ -109,14 +124,15 @@ function SignIn() {
                 <input
                   type={passwordVisible ? 'text' : 'password'}
                   id="password"
-                  className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none ${
-                    focusedInput === 'password'
-                      ? 'bg-signUp-2'
-                      : 'bg-signUp-1 hover:bg-signUp-3'
+                  className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary ${
+                    showError
+                      ? 'bg-red-100 hover:bg-red-200'
+                      : 'bg-signUp-1 hover:bg-signUp-3 focus:bg-signUp-2'
                   }`}
                   required
                   value={password}
                   onChange={handleInputChange(setPassword)}
+                  onMouseEnter={dismissError}
                 />
 
                 <label
@@ -147,15 +163,13 @@ function SignIn() {
                 )}
 
                 {/* Error Tooltip */}
-                {error && (
+                {error && showError && (
                   <div
                     role="alert"
-                    className="absolute left-0 top-full mt-2 z-20 w-full shadow-2xl scale-110"
+                    className="absolute left-0 top-full mt-2 z-20 w-full"
                   >
-                    <div className="relative bg-white text-gray-500  text-xs px-3 py-2 rounded-md shadow-md">
-                      {/* Tooltip Arrow */}
-                      <span className="absolute -top-1 left-5 w-2 h-2  rotate-45" />
-
+                    <div className="relative bg-red-600 text-white text-xs px-3 py-2 rounded-md shadow-md">
+                      <span className="absolute -top-1 left-5 w-2 h-2 bg-red-600 rotate-45" />
                       {error}
                     </div>
                   </div>
