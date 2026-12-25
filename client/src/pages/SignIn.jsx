@@ -94,7 +94,7 @@ function SignIn() {
                   id="username"
                   className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary ${
                     showError
-                      ? 'bg-red-100 hover:bg-red-200'
+                      ? 'bg-red-100 '
                       : 'bg-signUp-1 hover:bg-signUp-3 focus:bg-signUp-2'
                   }`}
                   required
@@ -126,7 +126,7 @@ function SignIn() {
                   id="password"
                   className={`w-full px-2 pt-4 pb-1 text-base rounded-sm transition-colors duration-200 outline-none focus:outline focus:outline-1 focus:-outline-offset-2 focus:outline-tertiary ${
                     showError
-                      ? 'bg-red-100 hover:bg-red-200'
+                      ? 'bg-red-100 '
                       : 'bg-signUp-1 hover:bg-signUp-3 focus:bg-signUp-2'
                   }`}
                   required
