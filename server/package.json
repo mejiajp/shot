@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "seed:orders": "nodemon --ignore 'seeded_file/**' --exec ts-node seed/order_summary.ts",
     "seed": "ts-node seed/seed.ts",
     "devStart": "nodemon seed/seed.ts",
     "start": "nodemon src/index.ts",
