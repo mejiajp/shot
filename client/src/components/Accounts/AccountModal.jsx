@@ -1,8 +1,14 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Modal from '../Modal'
-import { createUser } from '../../api/users'
+import { createUser, updateUser } from '../../api/users'
 
-function AccountModal({ isVisible, onClose, onUserCreated }) {
+function AccountModal({
+  isVisible,
+  onClose,
+  initialUser,
+  onUserCreated,
+  onUserUpdated,
+}) {
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -11,6 +17,21 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const isUpdating = Boolean(initialUser)
+
+  // Populate form when updating
+  useEffect(() => {
+    if (isVisible) {
+      setFormData({
+        username: initialUser?.username || '',
+        password: '',
+        role: initialUser?.role || 'BASIC',
+      })
+
+      setError('')
+    }
+  }, [initialUser, isVisible])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -28,9 +49,22 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
     setError('')
 
     try {
-      const newUser = await createUser(formData)
+      if (isUpdating) {
+        // Password is optional when updating
+        const updatedUser = await updateUser(initialUser.id, {
+          username: formData.username,
+          role: formData.role,
+          ...(formData.password && {
+            password: formData.password,
+          }),
+        })
 
-      onUserCreated(newUser)
+        onUserUpdated(updatedUser)
+      } else {
+        const newUser = await createUser(formData)
+
+        onUserCreated(newUser)
+      }
 
       setFormData({
         username: '',
@@ -40,21 +74,34 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
 
       onClose()
     } catch (error) {
-      console.error('Failed to create account:', error)
-      setError(error.message || 'Failed to create account.')
+      console.error(
+        `Failed to ${isUpdating ? 'update' : 'create'} account:`,
+        error
+      )
+
+      setError(
+        error.message ||
+          `Failed to ${isUpdating ? 'update' : 'create'} account.`
+      )
     } finally {
       setLoading(false)
     }
   }
 
+  console.log(initialUser)
   return (
     <Modal isVisible={isVisible} onClose={loading ? undefined : onClose}>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-semibold">Add Account</h2>
+          <h2 className="text-xl font-semibold">
+            {isUpdating ? 'Update Account' : 'Add Account'}
+          </h2>
+
           <p className="text-sm text-gray-500">
-            Create a new staff or administrator account.
+            {isUpdating
+              ? 'Update staff account information and privileges.'
+              : 'Create a new staff or administrator account.'}
           </p>
         </div>
 
@@ -70,6 +117,7 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Username */}
         <div>
           <label htmlFor="username" className="block text-sm font-medium mb-1">
             Username
@@ -87,9 +135,16 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
           />
         </div>
 
+        {/* Password */}
         <div>
           <label htmlFor="password" className="block text-sm font-medium mb-1">
             Password
+            {isUpdating && (
+              <span className="text-gray-400 font-normal">
+                {' '}
+                (Leave blank to keep current password)
+              </span>
+            )}
           </label>
 
           <input
@@ -98,13 +153,16 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
             type="password"
             value={formData.password}
             onChange={handleChange}
-            placeholder="Enter password"
+            placeholder={
+              isUpdating ? 'Enter new password (optional)' : 'Enter password'
+            }
             autoComplete="new-password"
-            required
+            required={!isUpdating}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-black"
           />
         </div>
 
+        {/* Role */}
         <div>
           <label htmlFor="role" className="block text-sm font-medium mb-1">
             Account Role
@@ -140,7 +198,13 @@ function AccountModal({ isVisible, onClose, onUserCreated }) {
             disabled={loading}
             className="rounded-lg bg-black px-4 py-2 text-white hover:bg-gray-800 disabled:opacity-50"
           >
-            {loading ? 'Creating...' : 'Create Account'}
+            {loading
+              ? isUpdating
+                ? 'Updating...'
+                : 'Creating...'
+              : isUpdating
+                ? 'Update Account'
+                : 'Create Account'}
           </button>
         </div>
       </form>

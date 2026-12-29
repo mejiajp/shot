@@ -1,8 +1,24 @@
 import React, { useState } from 'react'
 import AccountModal from './AccountModal'
 
-function AccountsTable({ users, onUserCreated }) {
+function AccountsTable({ users, onUserCreated, onUserUpdated }) {
   const [showModal, setShowModal] = useState(false)
+  const [selectedUser, setSelectedUser] = useState(null)
+
+  const handleAdd = () => {
+    setSelectedUser(null)
+    setShowModal(true)
+  }
+
+  const handleUpdate = (user) => {
+    setSelectedUser(user)
+    setShowModal(true)
+  }
+
+  const handleClose = () => {
+    setShowModal(false)
+    setSelectedUser(null)
+  }
 
   return (
     <div className="space-y-5 p-6">
@@ -17,7 +33,7 @@ function AccountsTable({ users, onUserCreated }) {
 
         <button
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={handleAdd}
           className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-gray-800 transition"
         >
           + Add Account
@@ -58,13 +74,20 @@ function AccountsTable({ users, onUserCreated }) {
                   </td>
 
                   <td className="px-6 py-4">
-                    <span className="text-green-600 font-medium">Active</span>
+                    <span
+                      className={`font-medium ${
+                        user.isActive ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
+                      {user.isActive ? 'Active' : 'Inactive'}
+                    </span>
                   </td>
 
                   <td className="px-6 py-4">
                     <div className="flex justify-end items-center gap-3">
                       <button
                         type="button"
+                        onClick={() => handleUpdate(user)}
                         className="text-blue-600 hover:underline"
                       >
                         Update
@@ -100,8 +123,10 @@ function AccountsTable({ users, onUserCreated }) {
       {/* Account Modal */}
       <AccountModal
         isVisible={showModal}
-        onClose={() => setShowModal(false)}
+        onClose={handleClose}
+        initialUser={selectedUser}
         onUserCreated={onUserCreated}
+        onUserUpdated={onUserUpdated}
       />
     </div>
   )
