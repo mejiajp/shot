@@ -11,3 +11,13 @@ export const createUser = async (user: CreateUserInput): Promise<User> => {
     body: JSON.stringify(user),
   })
 }
+
+export const updateUser = async (
+  id: string,
+  user: Pick<User, 'username' | 'role'>
+): Promise<{ message: string; user: User }> => {
+  return caller(`/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(user),
+  })
+}
