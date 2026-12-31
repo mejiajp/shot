@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import { getTopProducts } from '../api/products'
 import testing from '../../../11415021.png'
 import Slider from '../components/Home/Slider'
 import Coffee from '../assets/coffee-02-stroke-rounded'
@@ -21,7 +21,7 @@ function Home() {
     const fetchPopular = async () => {
       try {
         const response = await getTopProducts()
-        setProducts(response.data)
+        setProducts(response)
         console.log(P)
       } catch (error) {
         setError(error.message || 'Failed to fetch products')
@@ -64,8 +64,8 @@ function Home() {
                   className="w-[70px] aspect-square rounded-full transition-transform duration-300 transform hover:scale-110"
                 >
                   <img
-                    src={`http://localhost:3000/assets/${product.productDetails.image}`}
-                    alt={`${product.productDetails.name}`}
+                    src={`http://localhost:3000/assets/${product.image}`}
+                    alt={`${product.name}`}
                     className="object-cover w-full h-full rounded-full"
                   />
                 </div>

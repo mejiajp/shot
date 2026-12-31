@@ -12,6 +12,7 @@ export const getTopProducts = async (req: Request, res: Response) => {
   try {
     const selected = await getTopProductsService();
 
+    console.log(selected);
     res.json(selected);
   } catch (error) {
     console.error(error);
